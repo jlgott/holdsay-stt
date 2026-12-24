@@ -1,5 +1,7 @@
 # holdsay
 
+**Windows only. English only.**
+
 Offline push-to-talk dictation for Windows only. Moonshine tiny (fp32 ONNX) runs on your CPU. Nothing leaves the machine.
 
 Run:
