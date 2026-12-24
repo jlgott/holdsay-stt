@@ -1,16 +1,24 @@
 # holdsay
 
-Offline push-to-talk dictation for Windows. Moonshine tiny (fp32 ONNX) runs on your CPU. Nothing leaves the machine.
+Offline push-to-talk dictation for Windows only. Moonshine tiny (fp32 ONNX) runs on your CPU. Nothing leaves the machine.
 
 Run:
 
     uv sync
     uv run holdsay
 
+holdsay starts hidden and the command returns; you can close the terminal. Look for the microphone icon by the clock (Windows may put it under the ^ arrow). Only one copy runs at a time.
+
+Icon: grey is idle, red is recording, amber is transcribing. To quit, right-click the icon and choose Quit. Failures show as a notification; if holdsay cannot start, a message box says why.
+
+To run it in the terminal instead, with printed output and no icon:
+
+    uv run holdsay --console
+
 The first `uv sync` needs internet to fetch the Python libraries. After that, holdsay runs fully offline.
 
 Hold the hotkey (Left Ctrl by default), speak, release. The text is pasted into the focused window; your clipboard is restored afterwards.
-Ctrl+C in the console to quit.
+With `--console`, Ctrl+C quits.
 
 Spoken commands at the end of a recording: "enter", "new line", "backspace", "delete line", "mark that" (flags the last dictation and saves its audio to log/flags/).
 

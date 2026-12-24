@@ -42,6 +42,9 @@ Python first, all bugs fixed in Python, then a straight port to Rust. So:
 - `holdsay/stt.py` — Moonshine ONNX: `transcribe(audio) -> str`.
 - `holdsay/edges.py` — hotkey listener, mic recorder, typer, effect runner.
 - `holdsay/sendinput.py` — Windows `SendInput` via ctypes: `press_vk` (one `SendInput` call per batch) and `paste_text` (clipboard paste).
+- `holdsay/tray.py` — the icon by the clock (`pystray`): draw it, show it, post `QuitAsked`.
+- `holdsay/background.py` — start the hidden process, one-copy mutex, start-up error box (ctypes).
+- `holdsay/__main__.py` — the `holdsay` command: hidden by default, `--console` for the terminal.
 - `holdsay/settings.py` — load and validate `settings.toml`.
 - `settings.toml` — hotkey, model, dev mode, log on/off, spoken commands. The one place to change them.
 - `holdsay/main.py` — wiring and the loop only.
