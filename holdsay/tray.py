@@ -1,6 +1,7 @@
 """The icon by the clock: draw it, show it, post QuitAsked. No logic here."""
 
 import queue
+import time
 from functools import partial
 
 import pystray
@@ -9,6 +10,7 @@ from PIL import Image, ImageDraw
 from holdsay.core import Action, Mode, QuitAsked
 
 NOTICE_LENGTH = 255  # Windows takes no longer notification text
+READY_SECONDS = 2.0
 
 
 def draw_icon(mode: Mode) -> Image.Image:
@@ -53,4 +55,8 @@ def notify(icon: pystray.Icon, message: str) -> None:
 
 
 def close_tray(icon: pystray.Icon) -> None:
+    """Wait until it shows: a stop before that is lost and the process hangs."""
+    deadline = time.monotonic() + READY_SECONDS
+    while not icon.visible and time.monotonic() < deadline:
+        time.sleep(0.01)
     icon.stop()
