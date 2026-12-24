@@ -31,6 +31,16 @@ Log: off by default; recent actions stay in memory and nothing is written. With 
 
 Model: Moonshine tiny by Useful Sensors (Moonshine AI), MIT license, from onnx-community/moonshine-tiny-ONNX. See models/moonshine-tiny-fp32/LICENSE.
 
-Design rules: see CLAUDE.md (state + action -> new state).
+## Code style
 
-License: MIT for the holdsay code (see LICENSE). The model has its own MIT notice (see models/moonshine-tiny-fp32/LICENSE).
+- Elm style: a pure `update(state, action) -> (new_state, effects)` core, with all IO in separate
+  edges.
+- Fully typed Python, clean under `ruff` and `ty`.
+- Written to be ported to Rust: the core maps onto enums and `match`; the edges would be rewritten
+  with Rust libraries.
+
+The full rules are in `CLAUDE.md`.
+
+## License
+
+MIT for the holdsay code (see LICENSE). The model has its own MIT notice (see models/moonshine-tiny-fp32/LICENSE).
