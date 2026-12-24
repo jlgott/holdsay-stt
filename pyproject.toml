@@ -3,13 +3,13 @@ name = "holdsay"
 version = "0.1.0"
 description = "Offline push-to-talk dictation"
 requires-python = ">=3.11"
-dependencies = ["onnxruntime", "tokenizers<1", "numpy", "sounddevice", "pynput"]
+dependencies = ["onnxruntime", "tokenizers<1", "numpy", "sounddevice", "pynput", "pystray"]
 
 [dependency-groups]
 dev = ["ruff", "ty"]
 
 [project.scripts]
-holdsay = "holdsay.main:main"
+holdsay = "holdsay.__main__:main"
 
 [build-system]
 requires = ["hatchling"]

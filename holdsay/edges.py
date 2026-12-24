@@ -12,6 +12,7 @@ from typing import Protocol
 
 import numpy as np
 import numpy.typing as npt
+import pystray
 import sounddevice as sd
 from pynput import keyboard
 
@@ -48,6 +49,7 @@ from holdsay.sendinput import (
     press_vk,
 )
 from holdsay.stt import Moonshine, transcribe
+from holdsay.tray import notify
 
 
 @dataclass(slots=True)
@@ -72,6 +74,7 @@ class Edges:
     actions: queue.Queue[Action]
     model: Moonshine
     mic: Mic
+    icon: pystray.Icon | None
 
 
 def on_press(
@@ -236,3 +239,5 @@ def run_effect(effect: Effect, edges: Edges) -> None:
             )
         case Log(message=message):
             print(message)
+            if edges.icon is not None:
+                notify(edges.icon, message)
