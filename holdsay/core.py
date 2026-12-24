@@ -143,7 +143,17 @@ class Exit:
     pass
 
 
-Effect = StartMic | StopMic | Transcribe | TypeText | Press | SaveFlag | SaveRecording | Log | Exit
+Effect = (
+    StartMic
+    | StopMic
+    | Transcribe
+    | TypeText
+    | Press
+    | SaveFlag
+    | SaveRecording
+    | Log
+    | Exit
+)
 
 
 def clean_word(word: str) -> str:
