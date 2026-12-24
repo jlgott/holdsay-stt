@@ -18,6 +18,7 @@ To run it in the terminal instead, with printed output and no icon:
 The first `uv sync` needs internet to fetch the Python libraries. After that, holdsay runs fully offline.
 
 Hold the hotkey (Left Ctrl by default), speak, release. The text is pasted into the focused window; your clipboard is restored afterwards.
+Left Ctrl shortcuts (vim's Ctrl+D, Ctrl+W and so on) work as normal and cancel the recording.
 With `--console`, Ctrl+C quits.
 
 Spoken commands at the end of a recording: "enter", "new line", "backspace", "delete line", "mark that" (flags the last dictation and saves its audio to log/flags/).

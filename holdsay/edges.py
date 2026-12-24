@@ -22,6 +22,7 @@ from holdsay.core import (
     Action,
     AudioCaptured,
     AudioSaved,
+    DropMic,
     Effect,
     Failed,
     FlagSaved,
@@ -29,6 +30,7 @@ from holdsay.core import (
     HotkeyUp,
     Key,
     Log,
+    OtherKeyDown,
     Press,
     SaveFlag,
     SaveRecording,
@@ -67,6 +69,7 @@ class Mic:
 @dataclass(slots=True)
 class Held:
     down: bool = False
+    other: bool = False  # another key went down during this hold
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,10 +86,15 @@ def on_press(
     held: Held,
     key: keyboard.Key | keyboard.KeyCode | None,
 ) -> None:
-    """Windows repeats key-down while held: post HotkeyDown only the first time."""
-    if key == hotkey and not held.down:
-        held.down = True
-        actions.put(HotkeyDown())
+    """Windows repeats key-down while held: post each action once per hold."""
+    if key == hotkey:
+        if not held.down:
+            held.down = True
+            held.other = False
+            actions.put(HotkeyDown())
+    elif held.down and not held.other:
+        held.other = True
+        actions.put(OtherKeyDown())
 
 
 def on_release(
@@ -146,11 +154,15 @@ def start_mic(mic: Mic) -> None:
     mic.stream.start()
 
 
-def stop_mic(mic: Mic) -> npt.NDArray[np.float32]:
+def close_mic(mic: Mic) -> None:
     if mic.stream is not None:
         mic.stream.stop()
         mic.stream.close()
         mic.stream = None
+
+
+def stop_mic(mic: Mic) -> npt.NDArray[np.float32]:
+    close_mic(mic)
     if len(mic.chunks) == 0:
         samples = np.zeros(0, dtype=np.float32)
     else:
@@ -210,6 +222,9 @@ def run_effect(effect: Effect, edges: Edges) -> None:
                 edges.actions.put(Failed(f"mic failed: {error}"))
         case StopMic():
             edges.actions.put(AudioCaptured(stop_mic(edges.mic)))
+        case DropMic():
+            close_mic(edges.mic)
+            edges.mic.chunks.clear()
         case Transcribe(samples=samples):
             worker = threading.Thread(
                 target=transcribe_job,

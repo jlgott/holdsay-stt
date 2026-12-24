@@ -51,6 +51,11 @@ class HotkeyUp:
 
 
 @dataclass(frozen=True, slots=True, eq=False)
+class OtherKeyDown:
+    pass  # a shortcut, not speech; which key it was is never recorded
+
+
+@dataclass(frozen=True, slots=True, eq=False)
 class AudioCaptured:
     samples: Samples
 
@@ -85,6 +90,7 @@ Action = (
     Started
     | HotkeyDown
     | HotkeyUp
+    | OtherKeyDown
     | AudioCaptured
     | TextReady
     | Failed
@@ -105,6 +111,11 @@ class StartMic:
 @dataclass(frozen=True, slots=True, eq=False)
 class StopMic:
     pass
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class DropMic:
+    pass  # stop recording and throw the audio away
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -146,6 +157,7 @@ class Exit:
 Effect = (
     StartMic
     | StopMic
+    | DropMic
     | Transcribe
     | TypeText
     | Press
@@ -221,6 +233,8 @@ def update(state: State, action: Action) -> tuple[State, list[Effect]]:
             return replace(state, mode="recording"), [StartMic()]
         case "recording", HotkeyUp():
             return replace(state, mode="transcribing"), [StopMic()]
+        case "recording", OtherKeyDown():
+            return replace(state, mode="idle"), [DropMic()]
         case "transcribing", AudioCaptured(samples=samples):
             if len(samples) < MIN_SAMPLES:
                 return replace(state, mode="idle"), []

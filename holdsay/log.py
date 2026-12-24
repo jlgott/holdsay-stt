@@ -21,6 +21,7 @@ from holdsay.core import (
     FlagSaved,
     HotkeyDown,
     HotkeyUp,
+    OtherKeyDown,
     QuitAsked,
     Started,
     TextReady,
@@ -86,6 +87,8 @@ def parse_action(line: str) -> Action:
             return HotkeyDown()
         case "HotkeyUp":
             return HotkeyUp()
+        case "OtherKeyDown":
+            return OtherKeyDown()
         case "AudioCaptured":
             length = round(float(str(data["seconds"])) * SAMPLE_RATE)
             return AudioCaptured(np.zeros(length, dtype=np.float32))
