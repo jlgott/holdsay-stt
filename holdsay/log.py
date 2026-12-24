@@ -21,6 +21,7 @@ from holdsay.core import (
     FlagSaved,
     HotkeyDown,
     HotkeyUp,
+    QuitAsked,
     Started,
     TextReady,
     to_command,
@@ -96,5 +97,7 @@ def parse_action(line: str) -> Action:
             return FlagSaved(str(data["path"]))
         case "AudioSaved":
             return AudioSaved(str(data["path"]))
+        case "QuitAsked":
+            return QuitAsked()
         case name:
             raise ValueError(f"unknown action in log: {name}")

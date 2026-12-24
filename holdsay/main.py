@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pynput import keyboard
 
-from holdsay.core import Action, Started, State, update
+from holdsay.core import Action, Exit, Started, State, update
 from holdsay.edges import Edges, Mic, run_effect, start_hotkey_listener
 from holdsay.log import LOG_DIR, append_action
 from holdsay.settings import load_settings
@@ -24,7 +24,8 @@ def main() -> None:
     actions.put(Started(settings.model, settings.dev, settings.commands))
     state = State("idle", "", False, ())
     print(f"Ready. Hold {settings.hotkey} and speak. Ctrl+C to quit.")
-    while True:
+    running = True
+    while running:
         action = actions.get()
         append_action(log_dir, action)
         new_state, effects = update(state, action)
@@ -32,7 +33,11 @@ def main() -> None:
             print(new_state.mode)
         state = new_state
         for effect in effects:
-            run_effect(effect, edges)
+            match effect:
+                case Exit():
+                    running = False
+                case _:
+                    run_effect(effect, edges)
 
 
 if __name__ == "__main__":

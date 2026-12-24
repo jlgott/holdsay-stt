@@ -76,7 +76,22 @@ class AudioSaved:
     path: str
 
 
-Action = Started | HotkeyDown | HotkeyUp | AudioCaptured | TextReady | Failed | FlagSaved | AudioSaved
+@dataclass(frozen=True, slots=True, eq=False)
+class QuitAsked:
+    pass
+
+
+Action = (
+    Started
+    | HotkeyDown
+    | HotkeyUp
+    | AudioCaptured
+    | TextReady
+    | Failed
+    | FlagSaved
+    | AudioSaved
+    | QuitAsked
+)
 
 
 # Effects: things to do
@@ -123,7 +138,12 @@ class Log:
     message: str
 
 
-Effect = StartMic | StopMic | Transcribe | TypeText | Press | SaveFlag | SaveRecording | Log
+@dataclass(frozen=True, slots=True, eq=False)
+class Exit:
+    pass
+
+
+Effect = StartMic | StopMic | Transcribe | TypeText | Press | SaveFlag | SaveRecording | Log | Exit
 
 
 def clean_word(word: str) -> str:
@@ -185,6 +205,8 @@ def update(state: State, action: Action) -> tuple[State, list[Effect]]:
     match state.mode, action:
         case _, Started(dev=dev, commands=commands):
             return replace(state, dev=dev, commands=commands), []
+        case _, QuitAsked():
+            return state, [Exit()]
         case "idle", HotkeyDown():
             return replace(state, mode="recording"), [StartMic()]
         case "recording", HotkeyUp():
