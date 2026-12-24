@@ -34,6 +34,7 @@ from holdsay.core import (
     Press,
     SaveFlag,
     SaveRecording,
+    ShowMode,
     StartMic,
     StopMic,
     TextReady,
@@ -51,7 +52,7 @@ from holdsay.sendinput import (
     press_vk,
 )
 from holdsay.stt import Moonshine, transcribe
-from holdsay.tray import notify
+from holdsay.tray import notify, show_mode
 
 
 @dataclass(slots=True)
@@ -252,6 +253,10 @@ def run_effect(effect: Effect, edges: Edges) -> None:
             edges.actions.put(
                 AudioSaved(save_wav(edges.mic.last_samples, LOG_DIR / "audio"))
             )
+        case ShowMode(mode=mode):
+            print(mode)
+            if edges.icon is not None:
+                show_mode(edges.icon, mode)
         case Log(message=message):
             print(message)
             if edges.icon is not None:

@@ -150,6 +150,11 @@ class Log:
 
 
 @dataclass(frozen=True, slots=True, eq=False)
+class ShowMode:
+    mode: Mode
+
+
+@dataclass(frozen=True, slots=True, eq=False)
 class Exit:
     pass
 
@@ -164,6 +169,7 @@ Effect = (
     | SaveFlag
     | SaveRecording
     | Log
+    | ShowMode
     | Exit
 )
 
@@ -223,7 +229,7 @@ def finish(state: State, text: str) -> tuple[State, list[Effect]]:
     return replace(state, mode="idle", last_typed=last_typed), effects
 
 
-def update(state: State, action: Action) -> tuple[State, list[Effect]]:
+def step(state: State, action: Action) -> tuple[State, list[Effect]]:
     match state.mode, action:
         case _, Started(dev=dev, commands=commands):
             return replace(state, dev=dev, commands=commands), []
@@ -251,3 +257,10 @@ def update(state: State, action: Action) -> tuple[State, list[Effect]]:
             return replace(state, mode="idle"), [Log(message)]
         case _:
             return state, []
+
+
+def update(state: State, action: Action) -> tuple[State, list[Effect]]:
+    new, effects = step(state, action)
+    if new.mode != state.mode:
+        effects.append(ShowMode(new.mode))  # last: red means the mic is open
+    return new, effects

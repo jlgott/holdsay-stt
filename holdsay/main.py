@@ -10,7 +10,7 @@ from holdsay.edges import Edges, Mic, run_effect, start_hotkey_listener
 from holdsay.log import LOG_DIR, append_action
 from holdsay.settings import hotkey_label, load_settings
 from holdsay.stt import load_model
-from holdsay.tray import close_tray, open_tray, show_mode
+from holdsay.tray import close_tray, open_tray
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,19 +35,13 @@ def run(show_icon: bool) -> None:
             except queue.Empty:
                 continue
             append_action(log_dir, action)
-            new_state, effects = update(state, action)
-            changed = new_state.mode != state.mode
-            state = new_state
+            state, effects = update(state, action)
             for effect in effects:
                 match effect:
                     case Exit():
                         running = False
                     case _:
                         run_effect(effect, edges)
-            if changed:  # after the effects: red means the mic is open
-                print(state.mode)
-                if icon is not None:
-                    show_mode(icon, state.mode)
     finally:
         if icon is not None:
             close_tray(icon)
