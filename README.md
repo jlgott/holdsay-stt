@@ -14,9 +14,9 @@ Ctrl+C in the console to quit.
 
 Spoken commands at the end of a recording: "enter", "new line", "backspace", "delete line", "mark that" (flags the last dictation and saves its audio to log/flags/).
 
-Hotkey, model, spoken commands and dev mode: edit settings.toml, then restart.
+Hotkey, model, spoken commands, dev mode and logging: edit settings.toml, then restart.
 
-Log: every action goes to log/YYYY-MM-DD.jsonl. Replay one: `uv run python -m holdsay.replay log/<file>.jsonl`.
+Log: off by default; recent actions stay in memory and nothing is written. With `log = true`, every action goes to log/YYYY-MM-DD.jsonl. Replay needs `log = true`: `uv run python -m holdsay.replay log/<file>.jsonl`.
 
 Model: Moonshine tiny by Useful Sensors (Moonshine AI), MIT license, from onnx-community/moonshine-tiny-ONNX. See models/moonshine-tiny-fp32/LICENSE.
 

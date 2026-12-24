@@ -17,6 +17,7 @@ class Settings:
     hotkey: str
     model: str
     dev: bool
+    log: bool
     commands: tuple[tuple[str, Command], ...]
 
 
@@ -42,4 +43,5 @@ def load_settings(path: Path) -> Settings:
     commands: list[tuple[str, Command]] = []
     for phrase, name in data["commands"].items():
         commands.append((phrase.lower().strip(), read_command(phrase, str(name))))
-    return Settings(hotkey, model, bool(data["dev"]), tuple(commands))
+    log = data.get("log", False) is True
+    return Settings(hotkey, model, bool(data["dev"]), log, tuple(commands))

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def main() -> None:
     settings = load_settings(ROOT / "settings.toml")
     model = load_model(ROOT / "models" / settings.model)
+    log_dir = LOG_DIR if settings.log else None
     actions: queue.Queue[Action] = queue.Queue()
     edges = Edges(actions, model, Mic())
     start_hotkey_listener(actions, keyboard.Key[settings.hotkey])
@@ -25,7 +26,7 @@ def main() -> None:
     print(f"Ready. Hold {settings.hotkey} and speak. Ctrl+C to quit.")
     while True:
         action = actions.get()
-        append_action(LOG_DIR, action)
+        append_action(log_dir, action)
         new_state, effects = update(state, action)
         if new_state.mode != state.mode:
             print(new_state.mode)

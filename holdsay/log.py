@@ -1,6 +1,10 @@
-"""Action log: one JSON line per action, in log/YYYY-MM-DD.jsonl (UTC date)."""
+"""Action log: one JSON line per action.
+
+Written to log/YYYY-MM-DD.jsonl (UTC date), or only kept in memory.
+"""
 
 import json
+from collections import deque
 from dataclasses import fields
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +28,7 @@ from holdsay.core import (
 
 Logged = str | int | float | bool | list[list[str]]
 LOG_DIR = Path(__file__).resolve().parent.parent / "log"
+RECENT: deque[str] = deque(maxlen=200)  # the log when it is not written to disk
 
 
 def action_fields(action: Action) -> dict[str, object]:
@@ -44,12 +49,17 @@ def action_line(action: Action, now: datetime) -> str:
     return json.dumps(line)
 
 
-def append_action(log_dir: Path, action: Action) -> None:
+def append_action(log_dir: Path | None, action: Action) -> None:
+    """Write to log_dir; keep in memory when it is None."""
     now = datetime.now(UTC)
+    line = action_line(action, now)
+    if log_dir is None:
+        RECENT.append(line)
+        return
     log_dir.mkdir(parents=True, exist_ok=True)
     path = log_dir / f"{now.date().isoformat()}.jsonl"
     with path.open("a", encoding="utf-8") as file:
-        file.write(action_line(action, now) + "\n")
+        file.write(line + "\n")
 
 
 def parse_started(data: dict[str, Logged]) -> Started:
