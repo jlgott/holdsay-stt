@@ -7,3 +7,10 @@ dependencies = ["onnxruntime", "tokenizers<1", "numpy", "sounddevice", "pynput"]
 
 [dependency-groups]
 dev = ["ruff", "ty"]
+
+[project.scripts]
+holdsay = "holdsay.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

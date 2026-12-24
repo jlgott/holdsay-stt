@@ -5,7 +5,7 @@ Offline push-to-talk dictation for Windows. Moonshine tiny (fp32 ONNX) runs on y
 Run:
 
     uv sync
-    uv run python -m holdsay
+    uv run holdsay
 
 The first `uv sync` needs internet to fetch the Python libraries. After that, holdsay runs fully offline.
 
